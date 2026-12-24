@@ -1,0 +1,6 @@
+{
+  "name": "ChronoAura Study Suite",
+  "description": "Aesthetic study timer, Pomodoro, stopwatch, attendance tracker, and study records synced securely with your Gmail account.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

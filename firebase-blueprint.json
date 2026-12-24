@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "UserProfile": {
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "theme": { "type": "string" },
+        "wallpaper": { "type": "string" },
+        "pomodoroSettings": {
+          "type": "object",
+          "properties": {
+            "workMinutes": { "type": "number" },
+            "shortBreakMinutes": { "type": "number" },
+            "longBreakMinutes": { "type": "number" },
+            "autoStartBreaks": { "type": "boolean" },
+            "autoStartPomodoros": { "type": "boolean" }
+          }
+        },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "StudySession": {
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string", "maxLength": 100 },
+        "durationSeconds": { "type": "number" },
+        "date": { "type": "string" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "productivityRating": { "type": "number" },
+        "tags": { "type": "array" }
+      }
+    },
+    "AttendanceCourse": {
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 50 },
+        "targetPercentage": { "type": "number" },
+        "color": { "type": "string" },
+        "totalHeld": { "type": "number" },
+        "totalAttended": { "type": "number" }
+      }
+    },
+    "AttendanceRecord": {
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" },
+        "notes": { "type": "string", "maxLength": 200 }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile"
+    },
+    "users/{userId}/studySessions/{sessionId}": {
+      "schema": "StudySession"
+    },
+    "users/{userId}/attendanceCourses/{courseId}": {
+      "schema": "AttendanceCourse"
+    },
+    "users/{userId}/attendanceRecords/{recordId}": {
+      "schema": "AttendanceRecord"
+    },
+    "test/connection": {
+      "schema": "object"
+    }
+  }
+}
