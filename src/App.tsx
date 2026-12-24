@@ -112,6 +112,7 @@ export default function App() {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
       console.error('Google Sign In Error:', error);
+      throw error;
     }
   };
 
