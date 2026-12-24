@@ -1,9 +1,9 @@
 {
-  "apiKey": "YOUR_FIREBASE_API_KEY",
-  "authDomain": "YOUR_PROJECT_ID.firebaseapp.com",
-  "projectId": "YOUR_PROJECT_ID",
-  "storageBucket": "YOUR_PROJECT_ID.appspot.com",
-  "messagingSenderId": "YOUR_MESSAGING_SENDER_ID",
-  "appId": "YOUR_APP_ID",
+  "apiKey": "AIzaSyDXjtTSesMmpqzJt_ZDUvrqlQANQS3hB28",
+  "authDomain": "endless-bliss-2xctm.firebaseapp.com",
+  "projectId": "endless-bliss-2xctm",
+  "storageBucket": "endless-bliss-2xctm.firebasestorage.app",
+  "messagingSenderId": "363351888430",
+  "appId": "1:363351888430:web:d1421be0744cb89dc42e56",
   "firestoreDatabaseId": "(default)"
 }
