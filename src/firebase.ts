@@ -1,19 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDocFromServer } from 'firebase/firestore';
-
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDXjtTSesMmpqzJt_ZDUvrqlQANQS3hB28",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "endless-bliss-2xctm.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "endless-bliss-2xctm",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "endless-bliss-2xctm.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "363351888430",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:363351888430:web:d1421be0744cb89dc42e56",
-  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID || "(default)"
-};
+import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app, (firebaseConfig as any).firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
