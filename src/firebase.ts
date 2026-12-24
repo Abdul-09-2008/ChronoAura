@@ -1,38 +1,61 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import { getFirestore, doc, getDocFromServer, type Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBgtuvee8JhPl6Tl6jWtp3rn7IVoeLdhRE",
-  authDomain: "chronoaura-ecbb3.firebaseapp.com",
-  projectId: "chronoaura-ecbb3",
-  storageBucket: "chronoaura-ecbb3.firebasestorage.app",
-  messagingSenderId: "321266893558",
-  appId: "1:321266893558:web:e566b4d5accd4353b362d7",
-  measurementId: "G-04NSPNWP8X",
-  firestoreDatabaseId: "(default)"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
+  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID || '(default)',
 };
 
-const app = initializeApp(firebaseConfig);
-export const db =
-  firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
-    ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-    : getFirestore(app);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+    firebaseConfig.projectId &&
+    !firebaseConfig.apiKey.startsWith('YOUR_') &&
+    !firebaseConfig.projectId.startsWith('YOUR_')
+);
 
-// Initialize Analytics lazily only when the browser environment supports it
-if (typeof window !== 'undefined') {
-  import('firebase/analytics')
-    .then(async ({ isSupported, getAnalytics }) => {
-      if (await isSupported()) {
-        getAnalytics(app);
-      }
-    })
-    .catch(() => {
-      // Analytics is optional and may be blocked in sandboxed iframes or by ad blockers
-    });
+let app: FirebaseApp | null = null;
+let dbInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
+
+if (isFirebaseConfigured) {
+  try {
+    app = initializeApp(firebaseConfig);
+    dbInstance =
+      firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
+        ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+        : getFirestore(app);
+    authInstance = getAuth(app);
+
+    if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
+      const firebaseApp = app;
+      import('firebase/analytics')
+        .then(async ({ isSupported, getAnalytics }) => {
+          if (await isSupported()) {
+            getAnalytics(firebaseApp);
+          }
+        })
+        .catch(() => {
+          // Analytics is optional and may be blocked in sandboxed iframes or by ad blockers
+        });
+    }
+  } catch (e) {
+    console.error('Firebase initialization failed:', e);
+    app = null;
+    dbInstance = null;
+    authInstance = null;
+  }
 }
+
+export const db = dbInstance;
+export const auth = authInstance;
+export const googleProvider = new GoogleAuthProvider();
 
 export type OperationType = 'read' | 'write' | 'delete' | 'list';
 
@@ -49,8 +72,8 @@ export interface FirestoreErrorInfo {
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string): FirestoreErrorInfo {
   const errMessage = error instanceof Error ? error.message : String(error);
-  const currentUser = auth.currentUser;
-  
+  const currentUser = auth?.currentUser;
+
   const errorInfo: FirestoreErrorInfo = {
     error: errMessage,
     operationType,
@@ -58,8 +81,8 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     authInfo: {
       userId: currentUser?.uid,
       email: currentUser?.email || undefined,
-      emailVerified: currentUser?.emailVerified
-    }
+      emailVerified: currentUser?.emailVerified,
+    },
   };
 
   console.error('Firestore Error Details:', errorInfo);
@@ -67,6 +90,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
 }
 
 export async function testConnection(): Promise<boolean> {
+  if (!db) return false;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;

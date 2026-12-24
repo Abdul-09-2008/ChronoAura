@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ActiveTab, UserSettings, StudySession, AttendanceCourse, AttendanceRecord } from './types';
-import { auth, googleProvider, db, testConnection, handleFirestoreError } from './firebase';
+import { auth, googleProvider, db, isFirebaseConfigured, testConnection, handleFirestoreError } from './firebase';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { collection, doc, getDoc, setDoc, addDoc, deleteDoc, getDocs, updateDoc, increment } from 'firebase/firestore';
 
@@ -42,6 +42,7 @@ export default function App() {
 
   // Test Firestore connection on boot
   useEffect(() => {
+    if (!isFirebaseConfigured) return;
     testConnection().then((connected) => {
       console.log('Firestore connection status:', connected);
     });
@@ -49,14 +50,17 @@ export default function App() {
 
   // Auth state listener
   useEffect(() => {
+    if (!auth) {
+      setAuthLoading(false);
+      setUserSettings({ ...defaultSettings, uid: 'local', email: 'guest@chronoaura.app' });
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       setAuthLoading(false);
       if (currentUser) {
-        // Load user data from Firestore
         await loadUserData(currentUser);
       } else {
-        // Load default or local data
         setUserSettings({ ...defaultSettings, uid: 'local', email: 'guest@chronoaura.app' });
       }
     });
@@ -64,6 +68,7 @@ export default function App() {
   }, []);
 
   const loadUserData = async (currentUser: User) => {
+    if (!db) return;
     try {
       // 1. Load User Settings
       const userRef = doc(db, 'users', currentUser.uid);
@@ -108,6 +113,9 @@ export default function App() {
   };
 
   const handleGoogleSignIn = async () => {
+    if (!auth) {
+      throw new Error('Firebase environment variables are not configured on this deployment.');
+    }
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
@@ -117,6 +125,7 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       setStudySessions([]);
@@ -131,7 +140,7 @@ export default function App() {
   const handleUpdateSettings = async (newProps: Partial<UserSettings>) => {
     const updated = { ...userSettings, ...newProps, updatedAt: new Date().toISOString() };
     setUserSettings(updated);
-    if (user) {
+    if (user && db) {
       try {
         const userRef = doc(db, 'users', user.uid);
         await setDoc(userRef, updated, { merge: true });
@@ -150,7 +159,7 @@ export default function App() {
     };
     setStudySessions([newSession, ...studySessions]);
 
-    if (user) {
+    if (user && db) {
       try {
         const sessionRef = doc(db, `users/${user.uid}/studySessions`, newId);
         await setDoc(sessionRef, newSession);
@@ -162,7 +171,7 @@ export default function App() {
 
   const handleDeleteSession = async (sessionId: string) => {
     setStudySessions(studySessions.filter((s) => s.id !== sessionId));
-    if (user) {
+    if (user && db) {
       try {
         await deleteDoc(doc(db, `users/${user.uid}/studySessions`, sessionId));
       } catch (error) {
@@ -182,7 +191,7 @@ export default function App() {
     };
     setCourses([...courses, newCourse]);
 
-    if (user) {
+    if (user && db) {
       try {
         const courseRef = doc(db, `users/${user.uid}/attendanceCourses`, newId);
         await setDoc(courseRef, newCourse);
@@ -194,7 +203,7 @@ export default function App() {
 
   const handleDeleteCourse = async (courseId: string) => {
     setCourses(courses.filter((c) => c.id !== courseId));
-    if (user) {
+    if (user && db) {
       try {
         await deleteDoc(doc(db, `users/${user.uid}/attendanceCourses`, courseId));
       } catch (error) {
@@ -215,7 +224,6 @@ export default function App() {
     };
     setAttendanceRecords([newRecord, ...attendanceRecords]);
 
-    // Update course totals
     setCourses(
       courses.map((c) => {
         if (c.id === courseId) {
@@ -227,7 +235,7 @@ export default function App() {
       })
     );
 
-    if (user) {
+    if (user && db) {
       try {
         const recordRef = doc(db, `users/${user.uid}/attendanceRecords`, recordId);
         await setDoc(recordRef, newRecord);
