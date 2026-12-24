@@ -1,9 +1,10 @@
 {
-  "apiKey": "AIzaSyDXjtTSesMmpqzJt_ZDUvrqlQANQS3hB28",
-  "authDomain": "endless-bliss-2xctm.firebaseapp.com",
-  "projectId": "endless-bliss-2xctm",
-  "storageBucket": "endless-bliss-2xctm.firebasestorage.app",
-  "messagingSenderId": "363351888430",
-  "appId": "1:363351888430:web:d1421be0744cb89dc42e56",
+  "apiKey": "AIzaSyBgtuvee8JhPl6Tl6jWtp3rn7IVoeLdhRE",
+  "authDomain": "chronoaura-ecbb3.firebaseapp.com",
+  "projectId": "chronoaura-ecbb3",
+  "storageBucket": "chronoaura-ecbb3.firebasestorage.app",
+  "messagingSenderId": "321266893558",
+  "appId": "1:321266893558:web:e566b4d5accd4353b362d7",
+  "measurementId": "G-04NSPNWP8X",
   "firestoreDatabaseId": "(default)"
 }
